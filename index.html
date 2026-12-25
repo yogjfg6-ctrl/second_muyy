@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>القرآن الكريم: أذكار وأدعية</title>
+<meta name="claude:search" content="نموذج موقع ديني عربي: مواقيت الصلاة واتجاه القبلة، أذكار بعدّاد، وأدعية يومية. A small Arabic Islamic website prototype with prayer times, qibla and a dhikr counter.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--bg:#f3f6f8;--card:#fff;--ink:#14283a;--mute:#5a6b7a;--sea:#12506b;--onsea:#fff;--gold:#a9781c;--line:#d8e1e7;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b26;--card:#162736;--ink:#e8eef3;--mute:#9db0bf;--sea:#1c6685;--onsea:#fff;--gold:#e0b35a;--line:#28404f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b26;--card:#162736;--ink:#e8eef3;--mute:#9db0bf;--sea:#1c6685;--onsea:#fff;--gold:#e0b35a;--line:#28404f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 Tajawal,Tahoma,sans-serif}
+main,header div{max-width:560px;margin:auto;padding:16px}
+header{background:var(--sea);color:var(--onsea);border-radius:0 0 50% 50%/0 0 36px 36px;text-align:center;padding-bottom:12px}
+h1{font:700 2.4rem Amiri,serif;margin:0}
+h2{font-size:1.1rem;margin:20px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:6px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.juz{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:2px}.juz a{color:var(--gold);font-weight:700}#leaves{text-align:center;font-size:1.3rem}textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+nav button{flex:1}
+[aria-pressed="true"]{border-color:var(--gold);border-bottom-width:4px;font-weight:700}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.next{border:2px solid var(--gold);font-weight:700}
+small,.mute{color:var(--mute)}
+.count{min-width:72px;font-weight:700;color:var(--gold)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<header><div><h1>القرآن الكريم</h1><p id="date" style="margin:0"></p><p style="margin:4px 0">صدقة جارية على روح عبدالحكيم الكاسح، اللهم اغفر له وارحمه</p></div></header>
+<main>
+<nav>
+<button data-v="quran" aria-pressed="true">القرآن</button>
+<button data-v="times" aria-pressed="false">المواقيت</button>
+<button data-v="adhkar" aria-pressed="false">الأذكار</button>
+<button data-v="duas" aria-pressed="false">الأدعية</button>
+<button data-v="ajr" aria-pressed="false">الأجر</button>
+</nav>
+<section id="quran"><h2>تلاوة مشاري العفاسي</h2><select id="sura" style="width:100%"></select><audio id="player" controls preload="none" style="width:100%;margin-top:10px"></audio></section>
+<section id="times" hidden>
+<h2>مواقيت سرت اليوم</h2>
+<div id="list"></div>
+<p id="qibla" class="row"></p>
+<h2>الأذان</h2><p class="mute">اضغطي تشغيل مرة، وبعدها يأذن وقت الصلاة مادام الموقع مفتوح.</p><audio id="adhan" controls preload="none" src="https://cdn.aladhan.com/audio/adhans/a9.mp3" style="width:100%"></audio>
+<p class="mute">المواقيت حساب تقريبي للتجربة (زاوية الفجر والعشاء 18.5°). قارنيها بالمعتمد محلياً.</p>
+</section>
+<section id="ajr" hidden>
+<h2>ورد على قد وقتك</h2><div class="row"><button data-w="0">دقيقتين</button><button data-w="1">5 دقائق</button><button data-w="2">10 دقائق</button></div><p id="wird"></p>
+<h2>الختمة (اقري الجزء، وبعدها اضغطي على رقمه)</h2><p id="kh"></p><div id="juz" class="grid"></div>
+<h2>شجرة الأجر</h2><p class="mute">كل ضغطة في الأذكار تزيد ورقة.</p><p id="leaves"></p>
+<h2>دفتر الدعاء</h2><textarea id="note" rows="3" aria-label="دعاء أو ذكرى"></textarea><button id="add">ضيف للدفتر</button><div id="notes"></div>
+</section>
+<section id="adhkar" hidden><h2>اضغطي على الزر مع كل مرة</h2></section>
+<section id="duas" hidden>
+<h2>أدعية يومية</h2>
+<details><summary>عند الاستيقاظ</summary><p>الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور</p><small>البخاري</small></details>
+<details><summary>الصباح</summary><p>اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور</p><small>الترمذي</small></details>
+<details><summary>المساء</summary><p>اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير</p><small>الترمذي</small></details>
+<details><summary>الخروج من البيت</summary><p>بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله</p><small>أبو داود والترمذي</small></details>
+<details><summary>دخول المسجد</summary><p>اللهم افتح لي أبواب رحمتك</p><small>مسلم</small></details>
+<details><summary>الخروج من المسجد</summary><p>اللهم إني أسألك من فضلك</p><small>مسلم</small></details>
+<details><summary>بعد الأكل</summary><p>الحمد لله الذي أطعمني هذا ورزقنيه من غير حول مني ولا قوة</p><small>أبو داود والترمذي</small></details>
+<details><summary>الهم والحزن</summary><p>اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضلع الدين وغلبة الرجال</p><small>البخاري</small></details>
+<details><summary>للوالدين</summary><p>رب ارحمهما كما ربياني صغيرا</p><small>الإسراء: 24</small></details>
+<details><summary>للميت</summary><p>اللهم اغفر له وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله</p><small>مسلم</small></details>
+<details><summary>قبل النوم</summary><p>باسمك اللهم أموت وأحيا</p><small>البخاري</small></details>
+</section>
+</main>
+<script>
+const R=Math.PI/180,lat=31.205,lng=16.588,tz=2;
+const now=new Date(Date.now()+tz*36e5);
+const y=now.getUTCFullYear(),m=now.getUTCMonth(),d=now.getUTCDate();
+const n=(Date.UTC(y,m,d,12)-Date.UTC(2000,0,1,12))/864e5-lng/360;
+const g=(357.529+.98560028*n)*R,q=280.459+.98564736*n;
+const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*n)*R;
+const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15;
+const dec=Math.asin(Math.sin(e)*Math.sin(L));
+let eq=((q/15-ra)%24+36)%24-12;
+const noon=12+tz-lng/15-eq;
+const ha=a=>Math.acos((Math.sin(a*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec)))/R/15;
+const asr=Math.atan(1/(1+Math.tan(Math.abs(lat*R-dec))))/R;
+const T=[["الفجر",noon-ha(-18.5)],["الشروق",noon-ha(-.833)],["الظهر",noon],["العصر",noon+ha(asr)],["المغرب",noon+ha(-.833)],["العشاء",noon+ha(-18.5)]];
+const h=now.getUTCHours()+now.getUTCMinutes()/60;
+const nx=T.findIndex(t=>t[0]!=="الشروق"&&t[1]>h);
+const fmt=x=>{const k=Math.round(x*60);return String(k/60|0).padStart(2,"0")+":"+String(k%60).padStart(2,"0")};
+list.innerHTML=T.map((t,i)=>`<div class="row${i===nx?" next":""}"><span>${t[0]}${i===nx?" (الجاية)":""}</span><span dir="ltr">${fmt(t[1])}</span></div>`).join("");
+date.textContent=now.toLocaleDateString("ar-LY",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const dl=(39.826-lng)*R,k=21.4225*R;
+const b=(Math.atan2(Math.sin(dl),Math.cos(lat*R)*Math.tan(k)-Math.sin(lat*R)*Math.cos(dl))/R+360)%360;
+qibla.innerHTML=`<span>القبلة من سرت: ${Math.round(b)}° من الشمال باتجاه الشرق</span>`;
+[["اللهم اغفر له وارحمه",100],["سبحان الله وبحمده",100],["أستغفر الله وأتوب إليه",100],["لا حول ولا قوة إلا بالله",10],["سبحان الله العظيم",33]].forEach(([text,max])=>{
+const r=document.createElement("div");r.className="row";r.innerHTML=`<span>${text}</span><button class="count"></button>`;
+const c=r.lastChild;let i=0;const show=()=>c.textContent=i>=max?"تم ✓":i+" / "+max;show();
+c.onclick=()=>{i=i>=max?0:i+1;show()};adhkar.append(r)});
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.setAttribute("aria-pressed",o===btn);document.getElementById(o.dataset.v).hidden=o!==btn}));
+const S="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
+sura.innerHTML=S.map((x,i)=>`<option value="${i+1}">${i+1}. سورة ${x}</option>`).join("");
+const load=()=>player.src="https://server8.mp3quran.net/afs/"+String(sura.value).padStart(3,"0")+".mp3";
+load();sura.onchange=()=>{load();player.play()};
+player.onended=()=>{sura.value=sura.value%114+1;load();player.play()};
+let last="";setInterval(()=>{const t=new Date(Date.now()+tz*36e5),c=fmt(t.getUTCHours()+t.getUTCMinutes()/60);
+if(c!==last&&T.some(p=>p[0]!=="الشروق"&&fmt(p[1])===c)){last=c;player.pause();adhan.currentTime=0;adhan.play().catch(()=>{})}},15000);
+
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem("hakim-"+k))??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem("hakim-"+k,JSON.stringify(v))}catch(e){}};
+const W=[[112,"سورة الإخلاص، و20 مرة أستغفر الله"],[93,"سورة الضحى، و100 مرة أستغفر الله"],[67,"سورة الملك، وبعدها 100 مرة سبحان الله وبحمده"]];
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const[n,t]=W[b.dataset.w];wird.textContent=t+" (السورة جاهزة في تبويب القرآن)";sura.value=n;load()});
+let done=get("juz",[]),kc=get("khatma",0);
+const J="1:1,2:142,2:253,3:93,4:24,4:148,5:82,6:111,7:88,8:41,9:93,11:6,12:53,15:1,17:1,18:75,21:1,23:1,25:21,27:56,29:46,33:31,36:28,39:32,41:47,46:1,51:31,58:1,67:1,78:1".split(",").map(x=>x.split(":"));
+const draw=()=>{kh.textContent="ختمات كاملة: "+kc+"، وفي الحالية "+done.length+" من 30";juz.innerHTML="";for(let i=1;i<=30;i++){const b=document.createElement("button");b.textContent="الجزء "+i+(done.includes(i)?" ✓":"");b.setAttribute("aria-pressed",done.includes(i));b.onclick=()=>{done=done.includes(i)?done.filter(x=>x!==i):[...done,i];if(done.length===30){kc++;done=[]}set("juz",done);set("khatma",kc);draw()};const [su,ay]=J[i-1],c=document.createElement("div");c.className="juz";const f=document.createElement("small");f.textContent="من "+S[su-1]+" آية "+ay;const l=document.createElement("a");l.href="https://quran.com/juz/"+i;l.target="_blank";l.rel="noopener";l.textContent="اقرأ الجزء";c.append(b,f,l);juz.append(c)}};draw();
+let lv=get("leaves",0);const tree=()=>leaves.textContent="🌳 "+"🍃".repeat(Math.min(lv,100))+" "+lv;tree();
+adhkar.addEventListener("click",e=>{if(e.target.classList.contains("count")){lv++;set("leaves",lv);tree()}});
+let nt=get("notes",[]);const list2=()=>{notes.innerHTML="";nt.forEach(t=>{const p=document.createElement("p");p.className="row";p.textContent=t;notes.append(p)})};list2();
+add.onclick=()=>{const v=note.value.trim();if(!v)return;nt.push(v);set("notes",nt);note.value="";list2()};
+</script>
+</body>
+</html>
